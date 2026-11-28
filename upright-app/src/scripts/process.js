@@ -59,6 +59,7 @@ function getSlouchConfidence(pose) {
 }
 
 async function getBaseline(image, completion) {
+    if (!net) return;
     let pose = await net.estimateSinglePose(image);
     let confidenceOfSlouch = getSlouchConfidence(pose);
 
@@ -90,6 +91,7 @@ async function startup() {
 }
 
 async function estimate(image, interval) {
+    if (!net || baseline === null) return;
     let pose = await net.estimateSinglePose(image);
     let confidenceOfSlouch = getSlouchConfidence(pose);
     let time = new Date();
@@ -106,6 +108,7 @@ async function estimate(image, interval) {
         }
         console.log("Image does not have necessary keypoints visible");
         firestoreData = {"slouch": false};
+        return;
     }
 
     let ratio = getRatio(pose);

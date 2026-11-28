@@ -18,7 +18,7 @@ function getUserData(completion) {
 	db.find({
 		onboarded: true
 	}, function (err, docs) {
-		if (docs.length > 0) {
+		if (!err && docs && docs.length > 0) {
 			completion(docs[0]);
 		}
 	});
@@ -35,8 +35,8 @@ function loadHelper() {
 	mainWindow.maximize();
 	mainWindow.loadURL('file://' + __dirname + '/src/views/helper.html');
 
-	ipcMain.on('helper-close', (event, arg) => {
-		mainWindow.quit();
+	ipcMain.once('helper-close', (event, arg) => {
+		if (!mainWindow.isDestroyed()) mainWindow.close();
 	});
 }
 
@@ -70,7 +70,7 @@ function loadMenuBar() {
 
 		mb.on('window-all-closed', function () {
 			if (process.platform != 'darwin')
-				mb.quit();
+				mb.app.quit();
 		});
 	});
 }
@@ -132,7 +132,7 @@ app.on('ready', function () {
 	db.find({
 		onboarded: true
 	}, function (err, docs) {
-		if (docs.length > 0) {
+		if (!err && docs && docs.length > 0) {
 			loadMenuBar();
 		} else {
 			loadOnboarding();
